@@ -386,9 +386,9 @@
 
   <div class="toast" id="toast"></div>
 
-  <script type="module">
+    <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, get, push, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, get, push, set, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyAklG34KAKGVZlAuyXLog7UjixDYAmX4aY",
@@ -711,7 +711,52 @@
         : `<p style="color:var(--text-muted);">No results.</p>`;
     };
 
+    async function checkReturnedOrder() {
+      const params = new URLSearchParams(window.location.search);
+      const returnOrderId = params.get("order_id");
+      if (!returnOrderId || !db) return;
+
+      const snap = await get(ref(db, "orders"));
+      const val = snap.val() || {};
+      const entry = Object.entries(val).find(([, o]) => o.orderId === returnOrderId);
+      if (!entry) return;
+
+      const [fbKey, order] = entry;
+      if (order.status === "paid") return;
+
+      const prodSnap = await get(ref(db, "products"));
+      const prodVal = prodSnap.val() || {};
+      const prodList = Object.entries(prodVal).map(([id, p]) => ({ id, ...p }));
+
+      const enrichedItems = (order.items || []).map((item) => {
+        const match = prodList.find((p) => p.id === item.id);
+        return { ...item, gofileUrl: item.gofileUrl || match?.gofileUrl || "" };
+      });
+
+      const res = await fetch("/api/verify-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderId: order.orderId || returnOrderId,
+          customerName: order.name,
+          customerEmail: order.email,
+          total: order.total,
+          items: enrichedItems
+        })
+      });
+
+      const data = await res.json();
+      if (data.paid && data.mailed) {
+        await update(ref(db, `orders/${fbKey}`), { status: "paid", deliveredAt: Date.now() });
+        cart = [];
+        saveCart();
+        showToast("Payment verified! Invoice & Gofile link sent to " + order.email);
+      }
+    }
+
     renderAll();
-  </script>
+    await checkReturnedOrder();
+      </script>
+  
 </body>
 </html>
