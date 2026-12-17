@@ -27,7 +27,7 @@
     .btn-ghost { background: transparent; color: var(--text); }
     .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; flex-wrap: wrap; }
     .hidden { display: none !important; }
-    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #fff; color: #000; padding: 10px 18px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; display: none; }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #fff; color: #000; padding: 10px 18px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; display: none; z-index: 99; }
   </style>
 </head>
 <body>
@@ -43,19 +43,18 @@
       <div class="header">
         <div>
           <h1 style="font-size:1.5rem;">VYROCLIP Admin Console</h1>
-          <p style="color:var(--muted);font-size:0.85rem;">Firebase Firestore required — data is never stored locally as fallback.</p>
+          <p style="color:var(--muted);font-size:0.85rem;">Firebase Realtime Database connected — no local demo fallback.</p>
         </div>
-        <span id="fbStatus" class="badge">Firebase Disconnected</span>
+        <span id="fbStatus" class="badge">Connecting Realtime DB...</span>
       </div>
 
       <div class="tabs">
         <button class="tab active" onclick="showTab('products', this)">Products</button>
         <button class="tab" onclick="showTab('orders', this)">Orders</button>
-        <button class="tab" onclick="showTab('firebase', this)">Firebase Setup</button>
       </div>
 
       <section id="tab-products" class="panel">
-        <h3 style="margin-bottom:14px;">Add Bundle (Cover -> imgbb URL -> Firebase)</h3>
+        <h3 style="margin-bottom:14px;">Add Bundle (Cover -> imgbb URL -> Realtime DB)</h3>
         <div class="field"><label>Bundle Name</label><input id="pName" placeholder="Minecraft Reels Pack Vol. 1" /></div>
         <div class="field"><label>Category</label><input id="pCat" placeholder="Minecraft Reels" /></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
@@ -66,27 +65,13 @@
         <div class="field"><label>Cover Photo (Converted to imgbb URL)</label><input id="pCoverFile" type="file" accept="image/*" /></div>
         <div class="field"><label>imgbb API Key (or set IMGBB_API_KEY in Vercel Env)</label><input id="imgbbKey" placeholder="Your imgbb API key" /></div>
         <div class="field"><label>Description</label><textarea id="pDesc" rows="2" placeholder="Bundle details"></textarea></div>
-        <button class="btn" id="saveBtn" onclick="saveProduct()">Upload Cover & Save to Firebase</button>
+        <button class="btn" id="saveBtn" onclick="saveProduct()">Upload Cover & Save to Realtime DB</button>
         <div style="margin-top:22px;" id="adminProductsList"></div>
       </section>
 
       <section id="tab-orders" class="panel hidden">
-        <h3 style="margin-bottom:14px;">Firebase Orders & Resend Delivery</h3>
+        <h3 style="margin-bottom:14px;">Realtime DB Orders & Resend Delivery</h3>
         <div id="adminOrdersList"></div>
-      </section>
-
-      <section id="tab-firebase" class="panel hidden">
-        <h3 style="margin-bottom:12px;">Firebase Keys</h3>
-        <div class="field"><label>apiKey</label><input id="fbApiKey" /></div>
-        <div class="field"><label>authDomain</label><input id="fbAuthDomain" /></div>
-        <div class="field"><label>projectId</label><input id="fbProjectId" /></div>
-        <div class="field"><label>storageBucket</label><input id="fbStorageBucket" /></div>
-        <div class="field"><label>messagingSenderId</label><input id="fbSenderId" /></div>
-        <div class="field"><label>appId</label><input id="fbAppId" /></div>
-        <div style="display:flex;gap:10px;">
-          <button class="btn" onclick="saveFirebase()">Connect Firebase</button>
-          <button class="btn btn-ghost" onclick="disconnectFirebase()">Disconnect</button>
-        </div>
       </section>
     </div>
   </div>
@@ -95,40 +80,70 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getDatabase, ref, push, set, get, remove, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const ADMIN_PASSWORD = "AKSHAY66";
+
+    // Apni Firebase Realtime Database config yahan daalein (khulte hi auto-connect hoga)
+    const FIREBASE_CONFIG = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_AUTH_DOMAIN",
+      databaseURL: "YOUR_DATABASE_URL",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_STORAGE_BUCKET",
+      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
     let db = null;
     let cachedProducts = [];
     let cachedOrders = [];
 
     function toast(msg) {
       const el = document.getElementById("toast");
-      el.textContent = msg; el.style.display = "block";
+      el.textContent = msg;
+      el.style.display = "block";
       setTimeout(() => (el.style.display = "none"), 2400);
     }
+
+    function connectFirebase() {
+      if (!FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.databaseURL || FIREBASE_CONFIG.databaseURL.includes("YOUR_")) {
+        const badge = document.getElementById("fbStatus");
+        badge.textContent = "Set FIREBASE_CONFIG";
+        return;
+      }
+      try {
+        const app = initializeApp(FIREBASE_CONFIG);
+        db = getDatabase(app);
+        const badge = document.getElementById("fbStatus");
+        badge.textContent = "Realtime DB Connected";
+        badge.classList.add("ok");
+      } catch (e) {
+        console.error(e);
+        toast("Realtime DB init error");
+      }
+    }
+
+    // Page load hote hi Firebase connect karein
+    connectFirebase();
 
     window.unlock = () => {
       if (document.getElementById("pinInput").value === ADMIN_PASSWORD) {
         document.getElementById("lockScreen").classList.add("hidden");
         document.getElementById("dashboard").classList.remove("hidden");
-        initAdmin();
-      } else toast("Wrong password");
+        loadEnvAndData();
+      } else {
+        toast("Wrong password");
+      }
     };
 
     window.showTab = (id, btn) => {
       document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
       btn.classList.add("active");
-      ["products", "orders", "firebase"].forEach(k => document.getElementById(`tab-${k}`).classList.toggle("hidden", k !== id));
+      ["products", "orders"].forEach(k => document.getElementById(`tab-${k}`).classList.toggle("hidden", k !== id));
     };
 
-    async function initAdmin() {
-      const fb = JSON.parse(localStorage.getItem("vc_firebase_config") || "{}");
-      ["apiKey", "authDomain", "projectId", "storageBucket", "messagingSenderId", "appId"].forEach(k => {
-        const el = document.getElementById("fb" + k[0].toUpperCase() + k.slice(1));
-        if (el) el.value = fb[k] || "";
-      });
-
+    async function loadEnvAndData() {
       try {
         const res = await fetch("/api/config");
         if (res.ok) {
@@ -136,37 +151,8 @@
           if (cfg.imgbbApiKey) document.getElementById("imgbbKey").value = cfg.imgbbApiKey;
         }
       } catch {}
-
-      if (fb.apiKey && fb.projectId) {
-        try {
-          const app = initializeApp(fb);
-          db = getFirestore(app);
-          const badge = document.getElementById("fbStatus");
-          badge.textContent = "Firebase Connected";
-          badge.classList.add("ok");
-          loadAdminData();
-        } catch { toast("Firebase connection failed"); }
-      }
+      if (db) loadAdminData();
     }
-
-    window.saveFirebase = () => {
-      const cfg = {
-        apiKey: document.getElementById("fbApiKey").value.trim(),
-        authDomain: document.getElementById("fbAuthDomain").value.trim(),
-        projectId: document.getElementById("fbProjectId").value.trim(),
-        storageBucket: document.getElementById("fbStorageBucket").value.trim(),
-        messagingSenderId: document.getElementById("fbSenderId").value.trim(),
-        appId: document.getElementById("fbAppId").value.trim()
-      };
-      if (!cfg.apiKey || !cfg.projectId) return toast("apiKey & projectId required");
-      localStorage.setItem("vc_firebase_config", JSON.stringify(cfg));
-      location.reload();
-    };
-
-    window.disconnectFirebase = () => {
-      localStorage.removeItem("vc_firebase_config");
-      location.reload();
-    };
 
     function fileToBase64(file) {
       return new Promise((resolve, reject) => {
@@ -189,7 +175,7 @@
     }
 
     window.saveProduct = async () => {
-      if (!db) return toast("Connect Firebase first — local mode disabled");
+      if (!db) return toast("Realtime DB not connected — check FIREBASE_CONFIG");
       const name = document.getElementById("pName").value.trim();
       const category = document.getElementById("pCat").value.trim() || "Minecraft Reels";
       const price = Number(document.getElementById("pPrice").value) || 199;
@@ -207,25 +193,36 @@
         imageUrl = await uploadToImgbb(file, imgbbKey);
       }
 
-      await addDoc(collection(db, "products"), { name, category, price, reels, gofileUrl, desc, imageUrl, ts: serverTimestamp() });
+      const newRef = push(ref(db, "products"));
+      await set(newRef, {
+        name,
+        category,
+        price,
+        reels,
+        gofileUrl,
+        desc,
+        imageUrl,
+        createdAt: Date.now()
+      });
+
       document.getElementById("pName").value = "";
       document.getElementById("pGofile").value = "";
       document.getElementById("pDesc").value = "";
       document.getElementById("pCoverFile").value = "";
-      toast("Saved to Firebase");
+      toast("Saved to Realtime Database");
       loadAdminData();
     };
 
     window.deleteProduct = async (id) => {
       if (!db) return;
-      await deleteDoc(doc(db, "products", id));
+      await remove(ref(db, `products/${id}`));
       toast("Deleted");
       loadAdminData();
     };
 
-    window.confirmAndSendMail = async (docId) => {
-      if (!db) return toast("Connect Firebase first");
-      const order = cachedOrders.find(o => o.id === docId);
+    window.confirmAndSendMail = async (orderId) => {
+      if (!db) return toast("Realtime DB not connected");
+      const order = cachedOrders.find(o => o.id === orderId);
       if (!order) return;
 
       const enrichedItems = (order.items || []).map(item => {
@@ -240,7 +237,7 @@
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          orderId: docId,
+          orderId,
           customerName: order.name,
           customerEmail: order.email,
           total: order.total,
@@ -251,28 +248,33 @@
       const data = await res.json();
       if (!res.ok) return toast(data.error || "Failed to send Resend mail");
 
-      await updateDoc(doc(db, "orders", docId), { status: "paid" });
+      await update(ref(db, `orders/${orderId}`), { status: "paid" });
       toast("Payment confirmed & invoice + Gofile link sent via Resend");
       loadAdminData();
     };
 
     async function loadAdminData() {
       if (!db) return;
-      const pSnap = await getDocs(collection(db, "products"));
-      cachedProducts = pSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+      const pSnap = await get(ref(db, "products"));
+      const pVal = pSnap.val() || {};
+      cachedProducts = Object.entries(pVal).map(([id, data]) => ({ id, ...data }));
+
       document.getElementById("adminProductsList").innerHTML = cachedProducts.length
         ? cachedProducts.map(p => `
             <div class="row">
               <div>
                 <strong>${p.name}</strong>
-                <div style="color:var(--muted);font-size:0.78rem;">${p.category} • ₹${p.price}${p.gofileUrl ? ` • Gofile linked` : ""}</div>
+                <div style="color:var(--muted);font-size:0.78rem;">${p.category} • ₹${p.price}${p.gofileUrl ? " • Gofile linked" : ""}</div>
               </div>
               <button class="btn btn-ghost" onclick="deleteProduct('${p.id}')">Delete</button>
             </div>`).join("")
-        : `<p style="color:var(--muted);">No products in Firebase.</p>`;
+        : `<p style="color:var(--muted);">No products in Realtime Database.</p>`;
 
-      const oSnap = await getDocs(collection(db, "orders"));
-      cachedOrders = oSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      const oSnap = await get(ref(db, "orders"));
+      const oVal = oSnap.val() || {};
+      cachedOrders = Object.entries(oVal).map(([id, data]) => ({ id, ...data }));
+
       document.getElementById("adminOrdersList").innerHTML = cachedOrders.length
         ? cachedOrders.map(o => `
             <div class="row">
