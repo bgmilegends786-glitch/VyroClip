@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VYROCLIP — Premium Digital Reels Bundles</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --grid: rgba(0, 0, 0, 0.055);
+      --surface: rgba(255, 255, 255, 0.78);
+      --surface-solid: #ffffff;
+      --border: rgba(0, 0, 0, 0.09);
+      --text: #111111;
+      --text-muted: #5c5f66;
+      --accent: #0a0a0a;
+      --accent-text: #ffffff;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+      --radius-lg: 24px;
+      --radius-full: 999px;
+      --transition: 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b0b0d;
+      --grid: rgba(255, 255, 255, 0.05);
+      --surface: rgba(22, 22, 26, 0.78);
+      --surface-solid: #16161a;
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f5f5f7;
+      --text-muted: #a1a1aa;
+      --accent: #ffffff;
+      --accent-text: #0a0a0a;
+      --shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 108px;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    button, input, textarea, select { font-family: inherit; color: inherit; }
+    button { background: none; border: none; cursor: pointer; }
+
+    /* Top Capsule Navbar */
+    .top-nav-wrap {
+      position: sticky;
+      top: 14px;
+      z-index: 120;
+      display: flex;
+      justify-content: center;
+      padding: 0 14px;
+    }
+    .top-nav {
+      width: min(100%, 960px);
+      height: 62px;
+      padding: 0 14px 0 12px;
+      border-radius: var(--radius-full);
+      background: var(--surface);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1rem; letter-spacing: 0.04em; }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: var(--accent); color: var(--accent-text);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.72rem; font-weight: 800; overflow: hidden; flex-shrink: 0;
+    }
+    .brand-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .nav-actions { display: flex; align-items: center; gap: 6px; }
+    .icon-btn {
+      position: relative; width: 40px; height: 40px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; transition: var(--transition);
+    }
+    .icon-btn:hover { background: rgba(128, 128, 128, 0.14); }
+    .cart-badge {
+      position: absolute; top: 4px; right: 4px; min-width: 17px; height: 17px;
+      padding: 0 4px; border-radius: var(--radius-full);
+      background: var(--accent); color: var(--accent-text);
+      font-size: 0.65rem; font-weight: 700; display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Main Container */
+    .container { width: min(100%, 960px); margin: 0 auto; padding: 28px 16px 24px; }
+    .view { display: none; animation: fadeUp 0.28s ease; }
+    .view.active { display: block; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero & Banner */
+    .hero { text-align: center; padding: 30px 10px 22px; }
+    .hero h1 { font-size: clamp(2rem, 5.8vw, 3.4rem); font-weight: 800; line-height: 1.08; letter-spacing: -0.03em; max-width: 720px; margin: 0 auto 14px; }
+    .hero p { color: var(--text-muted); font-size: clamp(0.95rem, 2.2vw, 1.08rem); max-width: 560px; margin: 0 auto 22px; line-height: 1.6; }
+    .hero-ctas { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 13px 24px; border-radius: var(--radius-full); font-size: 0.92rem; font-weight: 600;
+      border: 1px solid var(--border); transition: var(--transition);
+    }
+    .btn-primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+    .btn-primary:hover { transform: translateY(-2px); opacity: 0.92; }
+    .btn-glass { background: var(--surface); backdrop-filter: blur(14px); color: var(--text); }
+    .btn-glass:hover { transform: translateY(-2px); }
+    .btn-sm { padding: 9px 14px; font-size: 0.82rem; border-radius: var(--radius-full); }
+
+    .feature-banner {
+      margin: 22px auto 18px; border-radius: var(--radius-lg); overflow: hidden;
+      border: 1px solid var(--border); background: linear-gradient(135deg, #111113 0%, #27272e 100%);
+      color: #ffffff; padding: 34px 26px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; align-items: flex-start; gap: 12px;
+    }
+    .pill-tag {
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 6px 12px; border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .feature-banner h2 { font-size: clamp(1.4rem, 3.6vw, 2rem); font-weight: 700; }
+    .feature-banner p { color: rgba(255, 255, 255, 0.78); max-width: 520px; font-size: 0.92rem; line-height: 1.5; }
+
+    .section-head { display: flex; align-items: center; justify-content: space-between; margin: 26px 0 14px; gap: 10px; }
+    .section-head h3 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
+
+    /* Products Grid */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--surface); backdrop-filter: blur(18px); border: 1px solid var(--border);
+      border-radius: 22px; overflow: hidden; display: flex; flex-direction: column;
+      transition: var(--transition); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04); cursor: pointer;
+    }
+    .card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+    .card-thumb {
+      aspect-ratio: 16 / 10; background: linear-gradient(135deg, #16161a, #32323a);
+      color: #fff; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; position: relative;
+    }
+    .card-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .badge {
+      position: relative; z-index: 2; align-self: flex-start; padding: 4px 10px;
+      border-radius: var(--radius-full); background: rgba(0, 0, 0, 0.68); color: #fff; font-size: 0.7rem; font-weight: 700;
+    }
+    .card-body { padding: 16px; display: flex; flex-direction: column; flex: 1; gap: 8px; }
+    .card-cat { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+    .card-title { font-size: 1.02rem; font-weight: 700; }
+    .card-desc { font-size: 0.85rem; color: var(--text-muted); line-height: 1.45; flex: 1; }
+    .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+    .price { font-size: 1.1rem; font-weight: 800; }
+
+    /* Product Details */
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+    .detail-img {
+      width: 100%; aspect-ratio: 16 / 10; border-radius: 20px; overflow: hidden;
+      background: linear-gradient(135deg, #16161a, #32323a); border: 1px solid var(--border);
+    }
+    .detail-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    @media (max-width: 720px) { .detail-grid { grid-template-columns: 1fr; } }
+
+    /* Filters & Glass Panels */
+    .filter-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .chip {
+      padding: 8px 16px; border-radius: var(--radius-full); border: 1px solid var(--border);
+      background: var(--surface); font-size: 0.84rem; font-weight: 600; color: var(--text-muted); transition: var(--transition);
+    }
+    .chip.active, .chip:hover { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+    .glass-panel {
+      background: var(--surface); backdrop-filter: blur(20px); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow);
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .field label { font-size: 0.82rem; font-weight: 600; color: var(--text-muted); }
+    .field input, .field textarea {
+      width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border);
+      background: rgba(128, 128, 128, 0.06); font-size: 0.92rem; outline: none;
+    }
+    .field input:focus, .field textarea:focus { border-color: var(--text); }
+    .notice-box {
+      padding: 13px 15px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: rgba(128, 128, 128, 0.06);
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+    .auth-tabs {
+      display: inline-flex;
+      gap: 6px;
+      padding: 4px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border);
+      background: rgba(128, 128, 128, 0.06);
+      margin-bottom: 16px;
+    }
+    .auth-tab {
+      padding: 8px 16px;
+      border-radius: var(--radius-full);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: var(--transition);
+    }
+    .auth-tab.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .cart-item {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--border);
+    }
+    .qty-box {
+      display: inline-flex; align-items: center; gap: 8px;
+      border: 1px solid var(--border); border-radius: var(--radius-full); padding: 4px 10px;
+    }
+
+    /* Larger Bottom Floating Capsule Navbar */
+    .bottom-nav-wrap {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      z-index: 120; width: min(94vw, 480px);
+    }
+    .bottom-nav {
+      display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px;
+      border-radius: var(--radius-full); background: var(--surface);
+      backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--border); box-shadow: var(--shadow);
+    }
+    .bottom-item {
+      height: 54px; border-radius: var(--radius-full); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 3px; font-size: 0.78rem; font-weight: 600;
+      color: var(--text-muted); transition: var(--transition);
+    }
+    .bottom-item svg { width: 22px; height: 22px; }
+    .bottom-item.active { background: rgba(128, 128, 128, 0.14); color: var(--text); }
+
+    /* Glassmorphic Slide-out Drawer Menu */
+    .drawer-backdrop {
+      position: fixed; inset: 0; z-index: 220; background: rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); opacity: 0;
+      pointer-events: none; display: flex; justify-content: flex-end; transition: opacity 0.28s ease;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .drawer-panel {
+      width: min(86vw, 340px); height: 100%; background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border-left: 1px solid rgba(255, 255, 255, 0.45); padding: 22px; display: flex; flex-direction: column;
+      box-shadow: -18px 0 48px rgba(0, 0, 0, 0.14); transform: translateX(100%);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    [data-theme="dark"] .drawer-panel {
+      background: rgba(18, 18, 18, 0.72); border-left: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: -18px 0 56px rgba(0, 0, 0, 0.55);
+    }
+    .drawer-backdrop.open .drawer-panel { transform: translateX(0); }
+    .menu-link {
+      width: 100%; padding: 13px 16px; border-radius: var(--radius-full); text-align: left;
+      font-size: 0.95rem; font-weight: 600; color: var(--text-muted); border: 1px solid transparent;
+      transition: var(--transition); display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 4px;
+    }
+    .menu-link:hover, .menu-link.active { background: rgba(128, 128, 128, 0.14); color: var(--text); }
+    .auth-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; display: inline-block; }
+
+    /* Search Overlay */
+    .search-overlay {
+      position: fixed; inset: 0; z-index: 210; background: rgba(0, 0, 0, 0.42);
+      backdrop-filter: blur(10px); display: none; align-items: flex-start; justify-content: center;
+      padding: 80px 16px 20px;
+    }
+    .search-overlay.open { display: flex; }
+    .search-box {
+      width: min(100%, 580px); background: var(--surface-solid); border: 1px solid var(--border);
+      border-radius: 24px; padding: 18px; box-shadow: var(--shadow); max-height: 75vh; overflow-y: auto;
+    }
+
+    .toast {
+      position: fixed; top: 86px; left: 50%; transform: translateX(-50%) translateY(-16px);
+      background: var(--accent); color: var(--accent-text); padding: 10px 18px;
+      border-radius: var(--radius-full); font-size: 0.84rem; font-weight: 600;
+      opacity: 0; pointer-events: none; z-index: 300; transition: var(--transition);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+  <header class="top-nav-wrap">
+    <nav class="top-nav" aria-label="Primary Navigation">
+      <button class="brand" onclick="navigate('home')">
+        <span class="brand-logo" id="logoWrap">
+          <img src="assets/images/logo.png" alt="VC" onerror="this.remove(); document.getElementById('logoWrap').textContent='VC';" />
+        </span>
+        <span>VYROCLIP</span>
+      </button>
+
+      <div class="nav-actions">
+        <button class="icon-btn" onclick="toggleTheme()" aria-label="Toggle theme" title="Toggle Theme">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button class="icon-btn" onclick="openSearch()" aria-label="Search" title="Search">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+        <button class="icon-btn" onclick="navigate('cart')" aria-label="Shopping Cart" title="Cart">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <span class="cart-badge" id="cartCount">0</span>
+        </button>
+        <button class="icon-btn" onclick="toggleDrawer(true)" aria-label="Menu" title="Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- HOME -->
+    <section id="view-home" class="view active">
+      <div class="hero">
+        <h1>Reels bundles that are ready to post.</h1>
+        <p>CREATE. CLIP. POST. High-retention Minecraft Reels bundles, Sherubhai edits, and creator packs.</p>
+        <div class="hero-ctas">
+          <button class="btn btn-primary" onclick="navigate('shop')">Explore Bundles</button>
+          <button class="btn btn-glass" onclick="navigate('collections')">Collections</button>
+        </div>
+      </div>
+
+      <div class="feature-banner">
+        <span class="pill-tag">Featured Collection</span>
+        <h2>Minecraft Reels Mega Pack</h2>
+        <p>Crisp vertical clips, hooks, and clean cuts ready to post directly on Instagram Reels.</p>
+        <button class="btn btn-primary" style="background:#fff;color:#0a0a0a;border-color:#fff;" onclick="filterAndShop('Minecraft Reels')">View Minecraft Packs</button>
+      </div>
+
+      <div class="section-head">
+        <h3>Latest & Featured Bundles</h3>
+        <button class="btn btn-glass btn-sm" onclick="navigate('shop')">View All</button>
+      </div>
+      <div class="grid" id="homeGrid"></div>
+    </section>
+
+    <!-- SHOP -->
+    <section id="view-shop" class="view">
+      <div class="section-head"><h3>Shop Bundles</h3></div>
+      <div class="filter-row" id="categoryFilters"></div>
+      <div class="grid" id="shopGrid"></div>
+    </section>
+
+    <!-- PRODUCT DETAILS -->
+    <section id="view-product" class="view">
+      <div class="section-head">
+        <button class="btn btn-glass btn-sm" onclick="navigate('shop')">← Back to Shop</button>
+      </div>
+      <div class="glass-panel" id="productDetailBox"></div>
+    </section>
+
+    <!-- COLLECTIONS -->
+    <section id="view-collections" class="view">
+      <div class="section-head"><h3>Collections</h3></div>
+      <div class="grid">
+        <div class="card" onclick="filterAndShop('Minecraft Reels')">
+          <div class="card-thumb"><span class="badge">Primary</span></div>
+          <div class="card-body"><div class="card-title">Minecraft Reels</div><p class="card-desc">Parkour, clutch moments, and viral storytelling clips.</p></div>
+        </div>
+        <div class="card" onclick="filterAndShop('Sherubhai')">
+          <div class="card-thumb"><span class="badge">Coming Soon</span></div>
+          <div class="card-body"><div class="card-title">Sherubhai Collection</div><p class="card-desc">Curated edits and meme hooks for reels.</p></div>
+        </div>
+        <div class="card" onclick="filterAndShop('Creator Reels')">
+          <div class="card-thumb"><span class="badge">Creator</span></div>
+          <div class="card-body"><div class="card-title">Creator Reels</div><p class="card-desc">High-retention vertical clips and templates.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CART -->
+    <section id="view-cart" class="view">
+      <div class="section-head"><h3>Your Cart</h3></div>
+      <div class="glass-panel" id="cartContainer"></div>
+    </section>
+
+    <!-- CHECKOUT -->
+    <section id="view-checkout" class="view">
+      <div class="section-head"><h3>Checkout</h3></div>
+      <div class="glass-panel">
+        <div class="notice-box">
+          <strong>Important Email Note:</strong> Please enter your active email address carefully. Once payment is confirmed, your invoice and Gofile download link (2–3 GB ZIP bundle) will be sent to this exact email address.
+        </div>
+        <div class="field"><label for="coName">Full Name</label><input id="coName" placeholder="Your name" /></div>
+        <div class="field"><label for="coEmail">Email Address (Invoice & Gofile ZIP link will be sent here)</label><input id="coEmail" type="email" placeholder="name@example.com" required /></div>
+        <div class="field"><label for="coNgUrl">NovaGate Checkout URL</label><input id="coNgUrl" placeholder="https://novagate.example/pay" /></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin:16px 0;font-weight:800;font-size:1.1rem;">
+          <span>Total Payable</span>
+          <span id="checkoutTotal">₹0</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          <button class="btn btn-primary" onclick="payWithNovaGate()">Proceed to NovaGate</button>
+          <button class="btn btn-glass" onclick="submitOrder()">Save Order & Request Delivery</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="view-about" class="view">
+      <div class="section-head"><h3>About VYROCLIP</h3></div>
+      <div class="glass-panel">
+        <p style="line-height:1.7;color:var(--text-muted);">
+          <strong>VYROCLIP</strong> — CREATE. CLIP. POST. Ready-to-post Instagram Reels bundles starting with Minecraft Reels and expanding into Sherubhai and creator collections.
+        </p>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="view-contact" class="view">
+      <div class="section-head"><h3>Contact Us</h3></div>
+      <div class="glass-panel">
+        <div class="field"><label for="ctName">Name</label><input id="ctName" placeholder="Your name" /></div>
+        <div class="field"><label for="ctEmail">Email</label><input id="ctEmail" type="email" placeholder="you@example.com" /></div>
+        <div class="field"><label for="ctMsg">Message</label><textarea id="ctMsg" rows="4" placeholder="Your message"></textarea></div>
+        <button class="btn btn-primary" onclick="sendContact()">Send Message</button>
+      </div>
+    </section>
+
+    <!-- ACCOUNT -->
+    <section id="view-account" class="view">
+      <div class="section-head"><h3>Account</h3></div>
+      <div class="glass-panel" id="accountContent"></div>
+    </section>
+  </main>
+
+  <!-- Large Bottom Floating Capsule Navbar -->
+  <div class="bottom-nav-wrap">
+    <nav class="bottom-nav" aria-label="Bottom Navigation">
+      <button class="bottom-item active" data-nav="home" onclick="navigate('home')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="bottom-item" data-nav="shop" onclick="navigate('shop')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+        <span>Shop</span>
+      </button>
+      <button class="bottom-item" data-nav="collections" onclick="navigate('collections')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span>Packs</span>
+      </button>
+      <button class="bottom-item" data-nav="cart" onclick="navigate('cart')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        <span>Cart</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Glassmorphic Slide-out Drawer Menu -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="if(event.target===this) toggleDrawer(false)">
+    <aside class="drawer-panel">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;">
+        <span style="font-weight:800;letter-spacing:0.05em;">VYROCLIP</span>
+        <button class="icon-btn" onclick="toggleDrawer(false)" aria-label="Close Menu">✕</button>
+      </div>
+      <nav style="display:flex;flex-direction:column;flex:1;">
+        <button class="menu-link active" data-dnav="home" onclick="navigate('home');toggleDrawer(false);">Home</button>
+        <button class="menu-link" data-dnav="shop" onclick="navigate('shop');toggleDrawer(false);">Shop Bundles</button>
+        <button class="menu-link" data-dnav="collections" onclick="navigate('collections');toggleDrawer(false);">Collections</button>
+        <button class="menu-link" data-dnav="about" onclick="navigate('about');toggleDrawer(false);">About Us</button>
+        <button class="menu-link" data-dnav="contact" onclick="navigate('contact');toggleDrawer(false);">Contact</button>
+        <button class="menu-link" data-dnav="cart" onclick="navigate('cart');toggleDrawer(false);">Cart</button>
+        <button class="menu-link" data-dnav="account" onclick="navigate('account');toggleDrawer(false);">
+          <span id="drawerAccountLabel">Sign In / Sign Up</span>
+          <span class="auth-dot" id="drawerAuthDot" style="display:none;"></span>
+        </button>
+      </nav>
+      <div style="font-size:0.75rem;color:var(--text-muted);letter-spacing:0.08em;">CREATE. CLIP. POST.</div>
+    </aside>
+  </div>
+
+  <!-- Search Overlay -->
+  <div class="search-overlay" id="searchOverlay" onclick="if(event.target===this) closeSearch()">
+    <div class="search-box">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+        <input id="searchInput" type="search" placeholder="Search bundles..." style="flex:1;padding:12px 16px;border-radius:999px;border:1px solid var(--border);background:rgba(128,128,128,0.08);outline:none;" oninput="runSearch(this.value)" />
+        <button class="btn btn-glass btn-sm" onclick="closeSearch()">Close</button>
+      </div>
+      <div id="searchResults"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    let products = [];
+    let cart = JSON.parse(localStorage.getItem("vc_cart") || "[]");
+    let currentUser = JSON.parse(localStorage.getItem("vc_user") || "null");
+    let activeCategory = "All";
+    let authMode = "signin";
+    let db = null;
+    let envConfig = { novagateMerchantId: "", imgbbApiKey: "" };
+
+    async function loadEnvConfig() {
+      try {
+        const res = await fetch("/api/config");
+        if (res.ok) envConfig = await res.json();
+      } catch {}
+    }
+
+    const fbConfig = JSON.parse(localStorage.getItem("vc_firebase_config") || "null");
+    if (fbConfig && fbConfig.apiKey && fbConfig.projectId) {
+      try {
+        const app = initializeApp(fbConfig);
+        db = getFirestore(app);
+        await loadProducts();
+      } catch (e) {
+        console.warn("Firebase init error:", e);
+      }
+    }
+
+    async function loadProducts() {
+      if (!db) return;
+      const snap = await getDocs(collection(db, "products"));
+      products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderAll();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    window.toggleTheme = () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("vc_theme", next);
+    };
+    const savedTheme = localStorage.getItem("vc_theme");
+    if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+
+    window.toggleDrawer = (open) => document.getElementById("drawerBackdrop").classList.toggle("open", open);
+
+    window.navigate = (view) => {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById(`view-${view}`).classList.add("active");
+      document.querySelectorAll("[data-nav]").forEach(b => b.classList.toggle("active", b.dataset.nav === view));
+      document.querySelectorAll("[data-dnav]").forEach(b => b.classList.toggle("active", b.dataset.dnav === view));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (view === "cart") renderCart();
+      if (view === "checkout") renderCheckout();
+      if (view === "account") renderAccount();
+    };
+
+    window.openProduct = (id) => {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById("productDetailBox").innerHTML = `
+        <div class="detail-grid">
+          <div class="detail-img">${p.imageUrl ? `<img src="${p.imageUrl}" alt="${p.name}" />` : ""}</div>
+          <div>
+            <span class="card-cat">${p.category || "Bundle"}</span>
+            <h2 style="font-size:1.6rem;margin:6px 0 10px;">${p.name}</h2>
+            <div style="font-size:1.35rem;font-weight:800;margin-bottom:12px;">₹${p.price} • ${p.reels || 50} Reels</div>
+            <p style="color:var(--text-muted);line-height:1.6;margin-bottom:18px;">${p.desc || "Ready-to-post vertical bundle."}</p>
+            <button class="btn btn-primary" onclick="addToCart('${p.id}')">Add to Cart</button>
+          </div>
+        </div>`;
+      navigate("product");
+    };
+
+    window.filterAndShop = (cat) => {
+      activeCategory = cat;
+      navigate("shop");
+      renderShop();
+    };
+
+    window.addToCart = (id, ev) => {
+      if (ev) ev.stopPropagation();
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      const item = cart.find(x => x.id === id);
+      if (item) item.qty += 1;
+      else cart.push({ id: p.id, name: p.name, price: p.price, gofileUrl: p.gofileUrl || "", qty: 1 });
+      saveCart();
+      showToast(`Added "${p.name}"`);
+    };
+
+    window.updateQty = (id, delta) => {
+      const item = cart.find(x => x.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(x => x.id !== id);
+      saveCart();
+      renderCart();
+    };
+
+    function saveCart() {
+      localStorage.setItem("vc_cart", JSON.stringify(cart));
+      document.getElementById("cartCount").textContent = cart.reduce((s, i) => s + i.qty, 0);
+    }
+
+    function cardHTML(p) {
+      return `
+        <article class="card" onclick="openProduct('${p.id}')">
+          <div class="card-thumb">
+            ${p.imageUrl ? `<img src="${p.imageUrl}" alt="${p.name}" loading="lazy" />` : ""}
+            <span class="badge">${p.reels || 50} Reels</span>
+          </div>
+          <div class="card-body">
+            <span class="card-cat">${p.category || "Bundle"}</span>
+            <h4 class="card-title">${p.name}</h4>
+            <p class="card-desc">${p.desc || ""}</p>
+            <div class="card-foot">
+              <span class="price">₹${p.price}</span>
+              <button class="btn btn-primary btn-sm" onclick="addToCart('${p.id}', event)">Add</button>
+            </div>
+          </div>
+        </article>`;
+    }
+
+    function renderAll() {
+      const emptyMsg = `<p style="color:var(--text-muted);">No bundles published in Firebase yet.</p>`;
+      document.getElementById("homeGrid").innerHTML = products.length ? products.slice(0, 4).map(cardHTML).join("") : emptyMsg;
+      renderShop();
+      saveCart();
+      updateAuthUI();
+    }
+
+    function renderShop() {
+      const cats = ["All", ...new Set(products.map(p => p.category).filter(Boolean))];
+      document.getElementById("categoryFilters").innerHTML = cats.map(c =>
+        `<button class="chip ${c === activeCategory ? "active" : ""}" onclick="filterAndShop('${c}')">${c}</button>`
+      ).join("");
+      const list = activeCategory === "All" ? products : products.filter(p => p.category === activeCategory);
+      document.getElementById("shopGrid").innerHTML = list.length ? list.map(cardHTML).join("") : `<p style="color:var(--text-muted);">No bundles in this category.</p>`;
+    }
+
+    function renderCart() {
+      const box = document.getElementById("cartContainer");
+      if (!cart.length) {
+        box.innerHTML = `<p style="color:var(--text-muted);margin-bottom:14px;">Your cart is empty.</p><button class="btn btn-primary" onclick="navigate('shop')">Browse Bundles</button>`;
+        return;
+      }
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      box.innerHTML = cart.map(i => `
+        <div class="cart-item">
+          <div><strong>${i.name}</strong><div style="font-size:0.82rem;color:var(--text-muted);">₹${i.price} each</div></div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="qty-box">
+              <button onclick="updateQty('${i.id}', -1)">−</button>
+              <span>${i.qty}</span>
+              <button onclick="updateQty('${i.id}', 1)">+</button>
+            </div>
+            <strong>₹${i.price * i.qty}</strong>
+          </div>
+        </div>
+      `).join("") + `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px;">
+          <strong style="font-size:1.15rem;">Subtotal: ₹${total}</strong>
+          <button class="btn btn-primary" onclick="navigate('checkout')">Checkout</button>
+        </div>`;
+    }
+
+    function renderCheckout() {
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      document.getElementById("checkoutTotal").textContent = `₹${total}`;
+      if (currentUser?.email && !document.getElementById("coEmail").value) {
+        document.getElementById("coEmail").value = currentUser.email;
+      }
+      if (currentUser?.name && !document.getElementById("coName").value) {
+        document.getElementById("coName").value = currentUser.name;
+      }
+    }
+
+    window.payWithNovaGate = () => {
+      const email = document.getElementById("coEmail").value.trim();
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const baseUrl = document.getElementById("coNgUrl").value.trim();
+      if (!cart.length) return showToast("Cart is empty");
+      if (!email || !email.includes("@")) return showToast("Enter a valid email for delivery");
+      if (!baseUrl) return showToast("Enter NovaGate Checkout URL");
+      const sep = baseUrl.includes("?") ? "&" : "?";
+      const merchant = envConfig.novagateMerchantId || "VYROCLIP";
+      window.open(`${baseUrl}${sep}amount=${total}&email=${encodeURIComponent(email)}&merchant=${encodeURIComponent(merchant)}`, "_blank", "noopener");
+    };
+
+    window.submitOrder = async () => {
+      if (!db) return showToast("Firebase not connected");
+      const name = document.getElementById("coName").value.trim();
+      const email = document.getElementById("coEmail").value.trim();
+      if (!name || !email || !email.includes("@") || !cart.length) {
+        return showToast("Enter valid name, email & cart items");
+      }
+      await addDoc(collection(db, "orders"), {
+        name,
+        email,
+        items: cart,
+        total: cart.reduce((s, i) => s + i.price * i.qty, 0),
+        status: "pending",
+        merchantId: envConfig.novagateMerchantId || "",
+        ts: serverTimestamp()
+      });
+      showToast("Order saved! Invoice & Gofile link will go to " + email);
+    };
+
+    window.sendContact = async () => {
+      if (!db) return showToast("Firebase not connected");
+      const name = document.getElementById("ctName").value.trim();
+      const email = document.getElementById("ctEmail").value.trim();
+      const msg = document.getElementById("ctMsg").value.trim();
+      if (!name || !email || !msg) return showToast("Fill all fields");
+      await addDoc(collection(db, "contacts"), { name, email, msg, ts: serverTimestamp() });
+      showToast("Message saved to Firebase");
+      document.getElementById("ctMsg").value = "";
+    };
+
+    function updateAuthUI() {
+      const label = document.getElementById("drawerAccountLabel");
+      const dot = document.getElementById("drawerAuthDot");
+      if (currentUser) { label.textContent = currentUser.name; dot.style.display = "inline-block"; }
+      else { label.textContent = "Sign In / Sign Up"; dot.style.display = "none"; }
+    }
+
+    window.setAuthMode = (mode) => {
+      authMode = mode;
+      renderAccount();
+    };
+
+    function renderAccount() {
+      const box = document.getElementById("accountContent");
+      if (currentUser) {
+        box.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+            <div>
+              <span class="card-cat">Signed In</span>
+              <h4 style="font-size:1.25rem;margin-top:4px;">${currentUser.name}</h4>
+              <p style="color:var(--text-muted);font-size:0.9rem;">${currentUser.email}</p>
+            </div>
+            <button class="btn btn-glass btn-sm" onclick="logoutUser()">Sign Out</button>
+          </div>
+          <div class="notice-box" style="margin-top:16px;margin-bottom:0;">
+            Your email <strong>${currentUser.email}</strong> is pre-filled at checkout for receiving your invoice and Gofile download link after payment confirmation.
+          </div>`;
+        return;
+      }
+
+      box.innerHTML = `
+        <div class="auth-tabs">
+          <button class="auth-tab ${authMode === "signin" ? "active" : ""}" onclick="setAuthMode('signin')">Sign In</button>
+          <button class="auth-tab ${authMode === "signup" ? "active" : ""}" onclick="setAuthMode('signup')">Sign Up</button>
+        </div>
+        <h4 style="font-size:1.15rem;margin-bottom:6px;">${authMode === "signup" ? "Create your VYROCLIP account" : "Welcome back to VYROCLIP"}</h4>
+        <p style="color:var(--text-muted);font-size:0.86rem;margin-bottom:16px;">
+          Use a valid email address so your invoice and Gofile bundle links reach you without delay.
+        </p>
+        ${authMode === "signup" ? `<div class="field"><label for="acName">Full Name</label><input id="acName" placeholder="Your name" /></div>` : `<div class="field"><label for="acName">Display Name</label><input id="acName" placeholder="Your name" /></div>`}
+        <div class="field"><label for="acEmail">Email Address</label><input id="acEmail" type="email" placeholder="you@example.com" /></div>
+        <button class="btn btn-primary" onclick="submitAuth()">${authMode === "signup" ? "Create Account" : "Sign In"}</button>`;
+    }
+
+    window.submitAuth = () => {
+      const name = document.getElementById("acName").value.trim() || "Creator";
+      const email = document.getElementById("acEmail").value.trim();
+      if (!email || !email.includes("@")) return showToast("Enter a valid email address");
+      currentUser = { name, email };
+      localStorage.setItem("vc_user", JSON.stringify(currentUser));
+      updateAuthUI();
+      renderAccount();
+      showToast(authMode === "signup" ? "Account ready" : "Signed in");
+    };
+
+    window.logoutUser = () => {
+      currentUser = null;
+      localStorage.removeItem("vc_user");
+      updateAuthUI();
+      renderAccount();
+      showToast("Signed out");
+    };
+
+    window.openSearch = () => { document.getElementById("searchOverlay").classList.add("open"); runSearch(""); };
+    window.closeSearch = () => document.getElementById("searchOverlay").classList.remove("open");
+    window.runSearch = (q) => {
+      const term = q.trim().toLowerCase();
+      const list = term ? products.filter(p => `${p.name} ${p.category} ${p.desc}`.toLowerCase().includes(term)) : products;
+      document.getElementById("searchResults").innerHTML = list.length
+        ? list.map(p => `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);"><div><strong>${p.name}</strong><div style="font-size:0.78rem;color:var(--text-muted);">${p.category} • ₹${p.price}</div></div><button class="btn btn-primary btn-sm" onclick="openProduct('${p.id}');closeSearch();">Open</button></div>`).join("")
+        : `<p style="color:var(--text-muted);">No results.</p>`;
+    };
+
+    loadEnvConfig();
+    renderAll();
+  </script>
+</body>
+</html>
