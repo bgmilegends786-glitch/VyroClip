@@ -506,7 +506,18 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getDatabase, ref, get, push, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    // Apni Firebase Realtime Database config yahan daalein (khulte hi auto-connect hoga)
+    const FIREBASE_CONFIG = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_AUTH_DOMAIN",
+      databaseURL: "YOUR_DATABASE_URL",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_STORAGE_BUCKET",
+      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
 
     let products = [];
     let cart = JSON.parse(localStorage.getItem("vc_cart") || "[]");
@@ -514,7 +525,7 @@
     let activeCategory = "All";
     let authMode = "signin";
     let db = null;
-    let envConfig = { novagateMerchantId: "", imgbbApiKey: "" };
+    let envConfig = { novagateMerchantId: "", novagateApiKey: "", imgbbApiKey: "" };
 
     async function loadEnvConfig() {
       try {
@@ -523,21 +534,21 @@
       } catch {}
     }
 
-    const fbConfig = JSON.parse(localStorage.getItem("vc_firebase_config") || "null");
-    if (fbConfig && fbConfig.apiKey && fbConfig.projectId) {
+    if (FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.databaseURL && !FIREBASE_CONFIG.databaseURL.includes("YOUR_")) {
       try {
-        const app = initializeApp(fbConfig);
-        db = getFirestore(app);
+        const app = initializeApp(FIREBASE_CONFIG);
+        db = getDatabase(app);
         await loadProducts();
       } catch (e) {
-        console.warn("Firebase init error:", e);
+        console.warn("Realtime DB init error:", e);
       }
     }
 
     async function loadProducts() {
       if (!db) return;
-      const snap = await getDocs(collection(db, "products"));
-      products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      const snap = await get(ref(db, "products"));
+      const val = snap.val() || {};
+      products = Object.entries(val).map(([id, data]) => ({ id, ...data }));
       renderAll();
     }
 
@@ -637,7 +648,7 @@
     }
 
     function renderAll() {
-      const emptyMsg = `<p style="color:var(--text-muted);">No bundles published in Firebase yet.</p>`;
+      const emptyMsg = `<p style="color:var(--text-muted);">No bundles published yet.</p>`;
       document.getElementById("homeGrid").innerHTML = products.length ? products.slice(0, 4).map(cardHTML).join("") : emptyMsg;
       renderShop();
       saveCart();
@@ -698,37 +709,41 @@
       if (!email || !email.includes("@")) return showToast("Enter a valid email for delivery");
       if (!baseUrl) return showToast("Enter NovaGate Checkout URL");
       const sep = baseUrl.includes("?") ? "&" : "?";
-      const merchant = envConfig.novagateMerchantId || "VYROCLIP";
+      const merchant = envConfig.novagateMerchantId || envConfig.novagateApiKey || "VYROCLIP";
       window.open(`${baseUrl}${sep}amount=${total}&email=${encodeURIComponent(email)}&merchant=${encodeURIComponent(merchant)}`, "_blank", "noopener");
     };
 
     window.submitOrder = async () => {
-      if (!db) return showToast("Firebase not connected");
+      if (!db) return showToast("Realtime DB not connected");
       const name = document.getElementById("coName").value.trim();
       const email = document.getElementById("coEmail").value.trim();
       if (!name || !email || !email.includes("@") || !cart.length) {
         return showToast("Enter valid name, email & cart items");
       }
-      await addDoc(collection(db, "orders"), {
+      const orderRef = push(ref(db, "orders"));
+      await set(orderRef, {
         name,
         email,
         items: cart,
         total: cart.reduce((s, i) => s + i.price * i.qty, 0),
         status: "pending",
-        merchantId: envConfig.novagateMerchantId || "",
-        ts: serverTimestamp()
+        merchantId: envConfig.novagateMerchantId || envConfig.novagateApiKey || "",
+        createdAt: Date.now()
       });
+      cart = [];
+      saveCart();
       showToast("Order saved! Invoice & Gofile link will go to " + email);
     };
 
     window.sendContact = async () => {
-      if (!db) return showToast("Firebase not connected");
+      if (!db) return showToast("Realtime DB not connected");
       const name = document.getElementById("ctName").value.trim();
       const email = document.getElementById("ctEmail").value.trim();
       const msg = document.getElementById("ctMsg").value.trim();
       if (!name || !email || !msg) return showToast("Fill all fields");
-      await addDoc(collection(db, "contacts"), { name, email, msg, ts: serverTimestamp() });
-      showToast("Message saved to Firebase");
+      const msgRef = push(ref(db, "contacts"));
+      await set(msgRef, { name, email, msg, createdAt: Date.now() });
+      showToast("Message saved to Realtime DB");
       document.getElementById("ctMsg").value = "";
     };
 
@@ -771,7 +786,7 @@
         <p style="color:var(--text-muted);font-size:0.86rem;margin-bottom:16px;">
           Use a valid email address so your invoice and Gofile bundle links reach you without delay.
         </p>
-        ${authMode === "signup" ? `<div class="field"><label for="acName">Full Name</label><input id="acName" placeholder="Your name" /></div>` : `<div class="field"><label for="acName">Display Name</label><input id="acName" placeholder="Your name" /></div>`}
+        <div class="field"><label for="acName">${authMode === "signup" ? "Full Name" : "Display Name"}</label><input id="acName" placeholder="Your name" /></div>
         <div class="field"><label for="acEmail">Email Address</label><input id="acEmail" type="email" placeholder="you@example.com" /></div>
         <button class="btn btn-primary" onclick="submitAuth()">${authMode === "signup" ? "Create Account" : "Sign In"}</button>`;
     }
